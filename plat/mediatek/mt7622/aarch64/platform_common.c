@@ -57,10 +57,12 @@ const mmap_region_t plat_mmap[] = {
 /* Define EL3 variants of the function initialising the MMU */
 DEFINE_CONFIGURE_MMU_EL(3)
 
+#if !defined(IMAGE_BL31)
 unsigned int plat_get_syscnt_freq2(void)
 {
 	return read_cntfrq_el0();
 }
+#endif
 
 void plat_cci_init(void)
 {

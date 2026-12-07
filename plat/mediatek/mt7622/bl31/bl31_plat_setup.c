@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
+#include <assert.h>
+
+#include <arch_helpers.h>
 #include <lib/mmio.h>
 #include <drivers/generic_delay_timer.h>
 #include <plat/common/platform.h>
@@ -11,6 +14,8 @@
 #include <mcucfg.h>
 #include <cpuxgpt.h>
 #include <mtk_efuse.h>
+
+static unsigned int syscnt_freq;
 
 static void platform_setup_cpu(void)
 {
@@ -37,11 +42,20 @@ static void plat_efuse_init(void)
 #endif
 }
 
+unsigned int plat_get_syscnt_freq2(void)
+{
+	assert(syscnt_freq != 0U);
+	return syscnt_freq;
+}
+
 /*******************************************************************************
  * Perform any BL3-1 platform setup code
  ******************************************************************************/
 void bl31_platform_setup(void)
 {
+	/* Preserve the counter frequency set by BL2 on the primary CPU. */
+	syscnt_freq = read_cntfrq_el0();
+
 	platform_setup_cpu();
 	platform_setup_sram();
 
